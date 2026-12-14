@@ -64,20 +64,47 @@ const BANK = {
   ]
 };
 function q(text,answers,correct,explain){return {text,answers,correct,explain};}
-let state = loadState(), activeProfile = null, currentLesson = null, questions = [], questionIndex = 0, score = 0, answered = false, selectedAvatar = AVATARS[0], deferredInstall = null;
+let state = loadState(), activeProfile = null, currentLesson = null, questions = [], questionIndex = 0, score = 0, answered = false, selectedAvatar = AVATARS[0], selectedPhoto = null, deferredInstall = null;
 function loadState(){try{return JSON.parse(localStorage.getItem(DB_KEY))||{profiles:[]};}catch{return {profiles:[]};}}
 function saveState(){localStorage.setItem(DB_KEY,JSON.stringify(state));}
 function show(screen){["homeScreen","learningScreen","quizScreen","resultScreen"].forEach(id=>$(id).hidden=id!==screen);}
 function renderProfiles(){
  const root=$("profiles");root.innerHTML="";
- state.profiles.forEach(p=>{const b=document.createElement("button");b.className="profile-card";b.innerHTML=`<span class="profile-avatar">${p.avatar}</span><strong></strong><small>Pilih profil</small>`;b.querySelector("strong").textContent=p.name;b.onclick=()=>selectProfile(p.id);root.appendChild(b);});
+ state.profiles.forEach(p=>{
+  const b=document.createElement("button");b.className="profile-card";
+  const visual=document.createElement("span");visual.className="profile-avatar";
+  if(p.photo){const img=document.createElement("img");img.className="profile-photo";img.src=p.photo;img.alt="Foto profil";visual.appendChild(img);}else{visual.textContent=p.avatar||AVATARS[0];}
+  const name=document.createElement("strong");name.textContent=p.name;
+  const hint=document.createElement("small");hint.textContent="Pilih profil";
+  b.append(visual,name,hint);b.onclick=()=>selectProfile(p.id);root.appendChild(b);
+ });
  const add=document.createElement("button");add.className="profile-card add-card";add.innerHTML='<span class="profile-avatar">＋</span><strong>Tambah profil</strong><small>Untuk anak lain</small>';add.onclick=openProfileDialog;root.appendChild(add);
 }
-function openProfileDialog(){selectedAvatar=AVATARS[0];$("childName").value="";renderAvatarChoices();$("profileDialog").showModal();}
-function renderAvatarChoices(){const root=$("avatarChoices");root.innerHTML="";AVATARS.forEach(a=>{const b=document.createElement("button");b.type="button";b.className="avatar-choice"+(a===selectedAvatar?" selected":"");b.textContent=a;b.onclick=()=>{selectedAvatar=a;renderAvatarChoices();};root.appendChild(b);});}
-$("profileForm").addEventListener("submit",e=>{if(e.submitter?.value==="cancel")return;e.preventDefault();const name=$("childName").value.trim();if(!name)return;const p={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,avatar:selectedAvatar,stars:0,completed:0,history:[]};state.profiles.push(p);saveState();$("profileDialog").close();renderProfiles();selectProfile(p.id);});
+function openProfileDialog(){selectedAvatar=AVATARS[0];selectedPhoto=null;$("childName").value="";$("profilePhoto").value="";$("photoPreviewWrap").hidden=true;renderAvatarChoices();$("profileDialog").showModal();}
+function renderAvatarChoices(){const root=$("avatarChoices");root.innerHTML="";AVATARS.forEach(a=>{const b=document.createElement("button");b.type="button";b.className="avatar-choice"+(a===selectedAvatar?" selected":"");b.textContent=a;b.onclick=()=>{selectedAvatar=a;selectedPhoto=null;$("profilePhoto").value="";$("photoPreviewWrap").hidden=true;renderAvatarChoices();};root.appendChild(b);});}
+function compressProfilePhoto(file){
+ return new Promise((resolve,reject)=>{
+  if(!file || !file.type.startsWith("image/")){reject(new Error("Pilih file gambar yang valid."));return;}
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error("Foto tidak bisa dibaca."));
+  reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error("Format foto ini belum didukung browser. Coba JPG atau PNG."));img.onload=()=>{
+   const max=320,scale=Math.min(1,max/Math.max(img.width,img.height));
+   const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   resolve(canvas.toDataURL("image/jpeg",0.72));
+  };img.src=reader.result;};
+  reader.readAsDataURL(file);
+ });
+}
+$("profilePhoto").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{selectedPhoto=await compressProfilePhoto(file);$("photoPreview").src=selectedPhoto;$("photoPreviewWrap").hidden=false;renderAvatarChoices();}
+ catch(err){alert(err.message);e.target.value="";selectedPhoto=null;}
+});
+$("removePhotoBtn").onclick=()=>{selectedPhoto=null;$("profilePhoto").value="";$("photoPreviewWrap").hidden=true;};
+$("profileForm").addEventListener("submit",e=>{if(e.submitter?.value==="cancel")return;e.preventDefault();const name=$("childName").value.trim();if(!name)return;const p={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,avatar:selectedAvatar,photo:selectedPhoto,stars:0,completed:0,history:[]};state.profiles.push(p);try{saveState();}catch(err){state.profiles.pop();alert("Penyimpanan perangkat penuh. Coba pilih foto yang lebih kecil atau hapus beberapa data situs.");return;}$("profileDialog").close();renderProfiles();selectProfile(p.id);});
 $("addChildBtn").onclick=openProfileDialog;
-function selectProfile(id){activeProfile=state.profiles.find(p=>p.id===id);if(!activeProfile)return;$("childTitle").textContent=`Halo, ${activeProfile.name}!`; $("childAvatar").textContent=activeProfile.avatar;$("totalStars").textContent=`${activeProfile.stars||0} ⭐`;$("completedCount").textContent=activeProfile.completed||0;$("lessonArea").hidden=true;document.querySelectorAll(".grade-choice").forEach(b=>b.classList.remove("active"));show("learningScreen");}
+function selectProfile(id){activeProfile=state.profiles.find(p=>p.id===id);if(!activeProfile)return;$("childTitle").textContent=`Halo, ${activeProfile.name}!`; if(activeProfile.photo){$("childAvatar").innerHTML="";const img=document.createElement("img");img.src=activeProfile.photo;img.alt="Foto profil";img.className="large-profile-photo";$("childAvatar").appendChild(img);}else{$("childAvatar").textContent=activeProfile.avatar||AVATARS[0];}$("totalStars").textContent=`${activeProfile.stars||0} ⭐`;$("completedCount").textContent=activeProfile.completed||0;$("lessonArea").hidden=true;document.querySelectorAll(".grade-choice").forEach(b=>b.classList.remove("active"));show("learningScreen");}
 $("backBtn").onclick=()=>{activeProfile=null;renderProfiles();show("homeScreen");};
 document.querySelectorAll(".grade-choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".grade-choice").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderLessons(Number(b.dataset.grade));});
 function renderLessons(grade){$("lessonArea").hidden=false;$("lessonHeading").textContent=`Materi kelas ${grade}`;const root=$("lessonList");root.innerHTML="";BANK[grade].forEach(lesson=>{const card=document.createElement("article");card.className="lesson-card";card.innerHTML=`<h3>${lesson.icon} ${lesson.title}</h3><p>${lesson.desc}</p><button class="primary-btn">Mulai latihan</button>`;card.querySelector("button").onclick=()=>startQuiz(grade,lesson);root.appendChild(card);});}

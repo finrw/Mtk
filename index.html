@@ -83,7 +83,15 @@
       <button class="dialog-close" value="cancel" aria-label="Tutup">×</button>
       <p class="eyebrow">PROFIL BARU</p><h2>Siapa nama petualangnya?</h2>
       <label for="childName">Nama panggilan</label><input id="childName" maxlength="18" placeholder="Contoh: Adit" required>
-      <label>Pilih avatar</label><div id="avatarChoices" class="avatar-choices"></div>
+      <label>Pilih avatar atau foto dari galeri</label>
+      <div id="avatarChoices" class="avatar-choices"></div>
+      <label for="profilePhoto">Foto dari galeri HP / tablet</label>
+      <input id="profilePhoto" type="file" accept="image/*">
+      <div id="photoPreviewWrap" class="photo-preview-wrap" hidden>
+        <img id="photoPreview" alt="Pratinjau foto profil">
+        <button id="removePhotoBtn" type="button" class="secondary-btn">Hapus foto</button>
+      </div>
+      <p class="hint">Foto diperkecil dan disimpan di perangkat ini. Pilih foto yang nyaman dibagikan oleh anak.</p>
       <div class="dialog-actions"><button class="secondary-btn" value="cancel">Batal</button><button id="saveProfileBtn" class="primary-btn" value="default">Simpan profil</button></div>
       <p class="hint">Gunakan nama panggilan saja. Jangan masukkan data pribadi seperti alamat atau nomor telepon.</p>
     </form>
