@@ -47,9 +47,30 @@
         <button class="grade-choice" data-grade="3"><span>🌱</span><strong>Kelas 3</strong><small>Latihan dasar</small></button>
         <button class="grade-choice" data-grade="4"><span>🚀</span><strong>Kelas 4</strong><small>Tantangan baru</small></button>
       </div>
+      <section class="panel parent-entry">
+        <div class="section-heading">
+          <div><p class="eyebrow">PENDAMPING BELAJAR</p><h2>Ruang Orang Tua 👨‍👩‍👧</h2></div>
+          <button id="parentRoomBtn" class="secondary-btn">Buka riwayat koreksi</button>
+        </div>
+        <p class="hint">Lihat kembali soal yang sudah dikerjakan, jawaban anak, jawaban benar, dan pembahasannya.</p>
+      </section>
       <div id="lessonArea" hidden>
         <div class="section-heading"><div><p class="eyebrow">PILIH MISI</p><h2 id="lessonHeading">Materi kelas</h2></div></div>
         <div id="lessonList" class="lesson-list"></div>
+      </div>
+    </section>
+
+    <section id="parentScreen" hidden>
+      <button id="parentBackBtn" class="back-btn">← Kembali ke petualangan</button>
+      <div class="panel">
+        <p class="eyebrow">PENDAMPING BELAJAR</p>
+        <h1>Ruang Orang Tua 👨‍👩‍👧</h1>
+        <p id="parentIntro" class="hint">Riwayat latihan dan koreksi anak.</p>
+        <div id="parentHistory" class="history-list"></div>
+      </div>
+      <div id="reviewDetail" class="panel" hidden>
+        <div class="section-heading"><h2 id="reviewTitle">Koreksi latihan</h2><button id="closeReviewBtn" class="secondary-btn">Tutup koreksi</button></div>
+        <div id="reviewQuestions"></div>
       </div>
     </section>
 
@@ -72,6 +93,7 @@
         <p id="resultSummary">Kamu sudah menyelesaikan latihan.</p>
         <div class="result-score" id="resultScore">0/5</div>
         <p id="resultStars">0 bintang ⭐</p>
+        <button id="resultReviewBtn" class="secondary-btn">Koreksi bersama orang tua</button>
         <button id="resultHomeBtn" class="primary-btn">Kembali ke petualangan</button>
       </article>
     </section>
