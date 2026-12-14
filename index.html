@@ -24,7 +24,7 @@
       </div>
 
       <section class="panel">
-        <div class="section-heading"><div><p class="eyebrow">PROFIL BELAJAR</p><h2>Siapa yang mau belajar?</h2></div><button id="addChildBtn" class="secondary-btn">＋ Tambah anak</button></div>
+        <div class="section-heading"><div><p class="eyebrow">PROFIL BELAJAR</p><h2>Siapa yang mau belajar?</h2></div></div>
         <div id="profiles" class="profiles"></div>
         <p class="hint">Profil dan nilai tersimpan di perangkat ini. Tidak perlu membuat akun.</p>
       </section>
@@ -47,30 +47,19 @@
         <button class="grade-choice" data-grade="3"><span>🌱</span><strong>Kelas 3</strong><small>Latihan dasar</small></button>
         <button class="grade-choice" data-grade="4"><span>🚀</span><strong>Kelas 4</strong><small>Tantangan baru</small></button>
       </div>
-      <section class="panel parent-entry">
-        <div class="section-heading">
-          <div><p class="eyebrow">PENDAMPING BELAJAR</p><h2>Ruang Orang Tua 👨‍👩‍👧</h2></div>
-          <button id="parentRoomBtn" class="secondary-btn">Buka riwayat koreksi</button>
-        </div>
+      <section class="panel parent-panel">
+        <p class="eyebrow">PENDAMPING BELAJAR</p>
+        <h2>Ruang Orang Tua 👨‍👩‍👧</h2>
+        <button id="parentReviewBtn" class="secondary-btn">Buka riwayat koreksi</button>
         <p class="hint">Lihat kembali soal yang sudah dikerjakan, jawaban anak, jawaban benar, dan pembahasannya.</p>
+      </section>
+      <section id="parentReviewArea" class="panel" hidden>
+        <div class="section-heading"><div><p class="eyebrow">BELAJAR BERSAMA</p><h2>Riwayat latihan</h2></div><button id="closeParentReviewBtn" class="secondary-btn">Tutup</button></div>
+        <div id="parentHistoryList"></div>
       </section>
       <div id="lessonArea" hidden>
         <div class="section-heading"><div><p class="eyebrow">PILIH MISI</p><h2 id="lessonHeading">Materi kelas</h2></div></div>
         <div id="lessonList" class="lesson-list"></div>
-      </div>
-    </section>
-
-    <section id="parentScreen" hidden>
-      <button id="parentBackBtn" class="back-btn">← Kembali ke petualangan</button>
-      <div class="panel">
-        <p class="eyebrow">PENDAMPING BELAJAR</p>
-        <h1>Ruang Orang Tua 👨‍👩‍👧</h1>
-        <p id="parentIntro" class="hint">Riwayat latihan dan koreksi anak.</p>
-        <div id="parentHistory" class="history-list"></div>
-      </div>
-      <div id="reviewDetail" class="panel" hidden>
-        <div class="section-heading"><h2 id="reviewTitle">Koreksi latihan</h2><button id="closeReviewBtn" class="secondary-btn">Tutup koreksi</button></div>
-        <div id="reviewQuestions"></div>
       </div>
     </section>
 
@@ -93,7 +82,6 @@
         <p id="resultSummary">Kamu sudah menyelesaikan latihan.</p>
         <div class="result-score" id="resultScore">0/5</div>
         <p id="resultStars">0 bintang ⭐</p>
-        <button id="resultReviewBtn" class="secondary-btn">Koreksi bersama orang tua</button>
         <button id="resultHomeBtn" class="primary-btn">Kembali ke petualangan</button>
       </article>
     </section>

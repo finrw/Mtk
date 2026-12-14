@@ -64,10 +64,10 @@ const BANK = {
   ]
 };
 function q(text,answers,correct,explain){return {text,answers,correct,explain};}
-let state = loadState(), activeProfile = null, currentLesson = null, currentGrade = null, questions = [], answerRecords = [], questionIndex = 0, score = 0, answered = false, selectedAvatar = AVATARS[0], selectedPhoto = null, deferredInstall = null, lastHistoryId = null;
+let state = loadState(), activeProfile = null, currentLesson = null, currentGrade = 3, questions = [], questionRecords = [], questionIndex = 0, score = 0, answered = false, selectedAvatar = AVATARS[0], selectedPhoto = null, deferredInstall = null;
 function loadState(){try{return JSON.parse(localStorage.getItem(DB_KEY))||{profiles:[]};}catch{return {profiles:[]};}}
 function saveState(){localStorage.setItem(DB_KEY,JSON.stringify(state));}
-function show(screen){["homeScreen","learningScreen","quizScreen","resultScreen","parentScreen"].forEach(id=>$(id).hidden=id!==screen);}
+function show(screen){["homeScreen","learningScreen","quizScreen","resultScreen"].forEach(id=>$(id).hidden=id!==screen);}
 function renderProfiles(){
  const root=$("profiles");root.innerHTML="";
  state.profiles.forEach(p=>{
@@ -78,7 +78,7 @@ function renderProfiles(){
   const hint=document.createElement("small");hint.textContent="Pilih profil";
   b.append(visual,name,hint);b.onclick=()=>selectProfile(p.id);root.appendChild(b);
  });
- const add=document.createElement("button");add.className="profile-card add-card";add.innerHTML='<span class="profile-avatar">＋</span><strong>Tambah profil</strong><small>Untuk anak lain</small>';add.onclick=openProfileDialog;root.appendChild(add);
+ const add=document.createElement("button");add.className="profile-card add-card";add.innerHTML='<span class="profile-avatar">＋</span><strong>Buat Profile untuk memulai</strong><small>Tambah profil anak</small>';add.onclick=openProfileDialog;root.appendChild(add);
 }
 function openProfileDialog(){selectedAvatar=AVATARS[0];selectedPhoto=null;$("childName").value="";$("profilePhoto").value="";$("photoPreviewWrap").hidden=true;renderAvatarChoices();$("profileDialog").showModal();}
 function renderAvatarChoices(){const root=$("avatarChoices");root.innerHTML="";AVATARS.forEach(a=>{const b=document.createElement("button");b.type="button";b.className="avatar-choice"+(a===selectedAvatar?" selected":"");b.textContent=a;b.onclick=()=>{selectedAvatar=a;selectedPhoto=null;$("profilePhoto").value="";$("photoPreviewWrap").hidden=true;renderAvatarChoices();};root.appendChild(b);});}
@@ -103,27 +103,45 @@ $("profilePhoto").addEventListener("change",async e=>{
 });
 $("removePhotoBtn").onclick=()=>{selectedPhoto=null;$("profilePhoto").value="";$("photoPreviewWrap").hidden=true;};
 $("profileForm").addEventListener("submit",e=>{if(e.submitter?.value==="cancel")return;e.preventDefault();const name=$("childName").value.trim();if(!name)return;const p={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,avatar:selectedAvatar,photo:selectedPhoto,stars:0,completed:0,history:[]};state.profiles.push(p);try{saveState();}catch(err){state.profiles.pop();alert("Penyimpanan perangkat penuh. Coba pilih foto yang lebih kecil atau hapus beberapa data situs.");return;}$("profileDialog").close();renderProfiles();selectProfile(p.id);});
-$("addChildBtn").onclick=openProfileDialog;
+
 function selectProfile(id){activeProfile=state.profiles.find(p=>p.id===id);if(!activeProfile)return;$("childTitle").textContent=`Halo, ${activeProfile.name}!`; if(activeProfile.photo){$("childAvatar").innerHTML="";const img=document.createElement("img");img.src=activeProfile.photo;img.alt="Foto profil";img.className="large-profile-photo";$("childAvatar").appendChild(img);}else{$("childAvatar").textContent=activeProfile.avatar||AVATARS[0];}$("totalStars").textContent=`${activeProfile.stars||0} ⭐`;$("completedCount").textContent=activeProfile.completed||0;$("lessonArea").hidden=true;document.querySelectorAll(".grade-choice").forEach(b=>b.classList.remove("active"));show("learningScreen");}
 $("backBtn").onclick=()=>{activeProfile=null;renderProfiles();show("homeScreen");};
 document.querySelectorAll(".grade-choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".grade-choice").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderLessons(Number(b.dataset.grade));});
 function renderLessons(grade){$("lessonArea").hidden=false;$("lessonHeading").textContent=`Materi kelas ${grade}`;const root=$("lessonList");root.innerHTML="";BANK[grade].forEach(lesson=>{const card=document.createElement("article");card.className="lesson-card";card.innerHTML=`<h3>${lesson.icon} ${lesson.title}</h3><p>${lesson.desc}</p><button class="primary-btn">Mulai latihan</button>`;card.querySelector("button").onclick=()=>startQuiz(grade,lesson);root.appendChild(card);});}
-function startQuiz(grade,lesson){currentGrade=grade;currentLesson=lesson;questions=[...lesson.questions].sort(()=>Math.random()-.5);answerRecords=[];questionIndex=0;score=0;show("quizScreen");$("quizLessonName").textContent=`Kelas ${grade} • ${lesson.title}`;renderQuestion();}
+function startQuiz(grade,lesson){currentGrade=grade;currentLesson=lesson;questions=[...lesson.questions].sort(()=>Math.random()-.5);questionIndex=0;score=0;questionRecords=[];show("quizScreen");$("quizLessonName").textContent=`Kelas ${grade} • ${lesson.title}`;renderQuestion();}
 function renderQuestion(){answered=false;const item=questions[questionIndex];$("questionCounter").textContent=`Soal ${questionIndex+1}/${questions.length}`;$("progressBar").style.width=`${questionIndex/questions.length*100}%`;$("questionText").textContent=item.text;$("feedback").textContent="";$("nextQuestionBtn").disabled=true;$("nextQuestionBtn").textContent=questionIndex===questions.length-1?"Lihat hasil 🏆":"Soal berikutnya →";const root=$("answers");root.innerHTML="";item.answers.forEach((a,i)=>{const b=document.createElement("button");b.className="answer-btn";b.textContent=`${String.fromCharCode(65+i)}. ${a}`;b.onclick=()=>chooseAnswer(i,b);root.appendChild(b);});}
-function chooseAnswer(index,button){if(answered)return;answered=true;const item=questions[questionIndex];const buttons=[...$("answers").children];buttons.forEach((b,i)=>{b.disabled=true;if(i===item.correct)b.classList.add("correct");});if(index===item.correct){score++;$("feedback").textContent="Hebat! Jawabanmu benar 🎉";$("feedback").style.color="#15803d";}else{$("feedback").textContent=`Belum tepat. ${item.explain}`;$("feedback").style.color="#b45309";button.classList.add("wrong");}if(index===item.correct)$("feedback").textContent+=` ${item.explain}`;$("nextQuestionBtn").disabled=false;}
+function chooseAnswer(index,button){if(answered)return;answered=true;const item=questions[questionIndex];questionRecords.push({question:item.text,answers:[...item.answers],selectedIndex:index,correctIndex:item.correct,correct:index===item.correct,explanation:item.explain});const buttons=[...$("answers").children];buttons.forEach((b,i)=>{b.disabled=true;if(i===item.correct)b.classList.add("correct");});if(index===item.correct){score++;$("feedback").textContent="Hebat! Jawabanmu benar 🎉";$("feedback").style.color="#15803d";}else{$("feedback").textContent=`Belum tepat. ${item.explain}`;$("feedback").style.color="#b45309";button.classList.add("wrong");}if(index===item.correct)$("feedback").textContent+=` ${item.explain}`;$("nextQuestionBtn").disabled=false;}
 $("nextQuestionBtn").onclick=()=>{if(!answered)return;questionIndex++;if(questionIndex<questions.length)renderQuestion();else finishQuiz();};
-function finishQuiz(){const stars=score===5?3:score>=3?2:score>=1?1:0;activeProfile.stars=(activeProfile.stars||0)+stars;activeProfile.completed=(activeProfile.completed||0)+1;activeProfile.history=activeProfile.history||[];lastHistoryId=crypto.randomUUID?crypto.randomUUID():String(Date.now());activeProfile.history.push({id:lastHistoryId,date:new Date().toISOString(),grade:currentGrade,lesson:currentLesson.title,score,total:questions.length,stars,answers:answerRecords});saveState();$("resultScore").textContent=`${score}/${questions.length}`;$("resultStars").textContent=`Kamu mendapat ${stars} bintang ⭐`;$("resultSummary").textContent=`Latihan ${currentLesson.title} selesai. ${score===5?"Luar biasa, semua jawaban benar!":"Terus berlatih, kamu pasti makin hebat!"}`;show("resultScreen");}
+function finishQuiz(){const stars=score===5?3:score>=3?2:score>=1?1:0;activeProfile.stars=(activeProfile.stars||0)+stars;activeProfile.completed=(activeProfile.completed||0)+1;activeProfile.history=activeProfile.history||[];activeProfile.history.push({date:new Date().toISOString(),grade:currentGrade,lesson:currentLesson.title,score,total:questions.length,stars,details:questionRecords.map(x=>({...x}))});saveState();$("resultScore").textContent=`${score}/${questions.length}`;$("resultStars").textContent=`Kamu mendapat ${stars} bintang ⭐`;$("resultSummary").textContent=`Latihan ${currentLesson.title} selesai. ${score===5?"Luar biasa, semua jawaban benar!":"Terus berlatih, kamu pasti makin hebat!"}`;show("resultScreen");}
 $("quizBackBtn").onclick=()=>show("learningScreen");
-function openParentRoom(){if(!activeProfile)return;$("parentIntro").textContent=`Riwayat latihan ${activeProfile.name}. Data ini tersimpan di perangkat ini.`;renderParentHistory();$("reviewDetail").hidden=true;show("parentScreen");}
-function renderParentHistory(){const root=$("parentHistory");root.innerHTML="";const history=[...(activeProfile.history||[])].reverse();if(!history.length){root.innerHTML='<p class="hint">Belum ada latihan yang selesai. Setelah anak menyelesaikan latihan, hasil koreksinya akan muncul di sini.</p>';return;}history.forEach(item=>{const card=document.createElement("article");card.className="history-card";const date=new Date(item.date);const dateText=isNaN(date)?"Tanggal tidak tersedia":date.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});const heading=document.createElement("h3");heading.textContent=`Kelas ${item.grade||"—"} • ${item.lesson}`;const meta=document.createElement("p");meta.textContent=`${dateText} • Nilai ${item.score}/${item.total} • ${item.stars||0} ⭐`;const btn=document.createElement("button");btn.className="secondary-btn";btn.textContent="Buka koreksi soal";btn.disabled=!Array.isArray(item.answers)||!item.answers.length;btn.onclick=()=>renderReview(item);card.append(heading,meta,btn);root.appendChild(card);});}
-function renderReview(item){$("reviewTitle").textContent=`Koreksi: ${item.lesson}`;const root=$("reviewQuestions");root.innerHTML="";(item.answers||[]).forEach((a,i)=>{const card=document.createElement("article");card.className="review-card";const title=document.createElement("h3");title.textContent=`Soal ${i+1}. ${a.question}`;const chosen=document.createElement("p");chosen.textContent=`Jawaban anak: ${a.answers[a.selected]??"Belum tercatat"}`;const status=document.createElement("strong");status.className=a.isCorrect?"review-correct":"review-wrong";status.textContent=a.isCorrect?"✓ Benar":"✗ Belum tepat";const correct=document.createElement("p");correct.textContent=`Jawaban yang benar: ${a.answers[a.correct]}`;const explain=document.createElement("p");explain.textContent=`Pembahasan: ${a.explain}`;card.append(title,chosen,status,correct,explain);root.appendChild(card);});$("reviewDetail").hidden=false;$("reviewDetail").scrollIntoView({behavior:"smooth",block:"start"});}
-$("parentRoomBtn").onclick=openParentRoom;
-$("parentBackBtn").onclick=()=>show("learningScreen");
-$("closeReviewBtn").onclick=()=>{$("reviewDetail").hidden=true;};
-$("resultReviewBtn").onclick=()=>openParentRoom();
 $("resultHomeBtn").onclick=()=>{selectProfile(activeProfile.id);};
 $("installBtn").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true;}else{alert("Untuk memasang di iPhone/iPad, buka menu Bagikan lalu pilih 'Tambahkan ke Layar Utama'. Di Android, gunakan menu browser lalu pilih 'Install aplikasi' atau 'Tambahkan ke layar utama'.");}};
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false;});
 window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;deferredInstall=null;});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
+function renderParentHistory(){
+ const root=$("parentHistoryList");root.innerHTML="";
+ const history=[...(activeProfile?.history||[])].reverse();
+ if(!history.length){root.innerHTML='<p class="hint">Belum ada latihan yang selesai untuk profil ini. Setelah anak menyelesaikan latihan, hasil koreksinya akan muncul di sini.</p>';return;}
+ history.forEach((attempt,idx)=>{
+  const card=document.createElement("article");card.className="lesson-card";
+  const date=attempt.date?new Date(attempt.date).toLocaleString("id-ID"):"Tanggal tidak tersedia";
+  const heading=document.createElement("h3");heading.textContent=`${attempt.lesson||"Latihan"} • ${attempt.score||0}/${attempt.total||0}`;
+  const meta=document.createElement("p");meta.textContent=`Kelas ${attempt.grade||"-"} • ${date} • ${attempt.stars||0} ⭐`;
+  card.append(heading,meta);
+  if(!attempt.details||!attempt.details.length){const old=document.createElement("p");old.className="hint";old.textContent="Rincian jawaban tidak tersedia untuk latihan lama. Rincian akan tersimpan untuk latihan berikutnya.";card.appendChild(old);}
+  else attempt.details.forEach((d,i)=>{
+   const item=document.createElement("div");item.className="review-item";
+   const q=document.createElement("strong");q.textContent=`${i+1}. ${d.question}`;
+   const child=document.createElement("p");child.textContent=`Jawaban anak: ${d.answers?.[d.selectedIndex]??"Tidak diketahui"}`;
+   const correct=document.createElement("p");correct.textContent=`Jawaban benar: ${d.answers?.[d.correctIndex]??"Tidak diketahui"}`;
+   const status=document.createElement("p");status.className=d.correct?"review-correct":"review-wrong";status.textContent=d.correct?"✓ Benar":"✗ Perlu dibahas bersama";
+   const explain=document.createElement("p");explain.textContent=`Pembahasan: ${d.explanation||"Belum ada pembahasan."}`;
+   item.append(q,child,correct,status,explain);card.appendChild(item);
+  });
+  root.appendChild(card);
+ });
+}
+$("parentReviewBtn").onclick=()=>{renderParentHistory();$("parentReviewArea").hidden=false;$("parentReviewArea").scrollIntoView({behavior:"smooth",block:"start"});};
+$("closeParentReviewBtn").onclick=()=>{$("parentReviewArea").hidden=true;};
 renderProfiles();
