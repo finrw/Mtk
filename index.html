@@ -27,39 +27,31 @@
         <div class="section-heading"><div><p class="eyebrow">PROFIL BELAJAR</p><h2>Siapa yang mau belajar?</h2></div></div>
         <div id="profiles" class="profiles"></div>
         <p class="hint">Profil dan nilai tersimpan di perangkat ini. Tidak perlu membuat akun.</p>
+        <button id="restoreBtn" type="button" class="secondary-btn restore-btn" hidden>🔑 Pulihkan profil dengan kode</button>
       </section>
 
-      <section class="panel info-panel">
-        <h2>Petualangan kelas 3 &amp; 4</h2>
-        <div class="grade-cards">
-          <article class="grade-card grade-three"><div class="grade-emoji">🌱</div><h3>Kelas 3</h3><p>Perkuat dasar berhitung dan persiapan naik kelas.</p></article>
-          <article class="grade-card grade-four"><div class="grade-emoji">🚀</div><h3>Kelas 4</h3><p>Jelajahi bilangan, pecahan, pengukuran, dan geometri.</p></article>
-        </div>
-      </section>
     </section>
 
     <section id="learningScreen" hidden>
       <button id="backBtn" class="back-btn">← Kembali ke profil</button>
       <div class="welcome-row"><div><p class="eyebrow">PETUALANG HARI INI</p><h1 id="childTitle">Halo!</h1></div><div class="avatar-large" id="childAvatar">🦊</div></div>
-      <div class="stats"><div class="stat"><strong id="totalStars">0 ⭐</strong><span>Total bintang</span></div><div class="stat"><strong id="completedCount">0</strong><span>Latihan selesai</span></div></div>
-      <h2>Pilih kelas</h2>
-      <div class="grade-select">
-        <button class="grade-choice" data-grade="3"><span>🌱</span><strong>Kelas 3</strong><small>Latihan dasar</small></button>
-        <button class="grade-choice" data-grade="4"><span>🚀</span><strong>Kelas 4</strong><small>Tantangan baru</small></button>
-      </div>
-      <section class="panel parent-panel">
-        <p class="eyebrow">PENDAMPING BELAJAR</p>
-        <h2>Ruang Orang Tua 👨‍👩‍👧</h2>
-        <button id="parentReviewBtn" class="secondary-btn">Buka riwayat koreksi</button>
-        <p class="hint">Lihat kembali soal yang sudah dikerjakan, jawaban anak, jawaban benar, dan pembahasannya.</p>
-      </section>
+      <div class="stats"><div class="stat"><strong id="totalStars">0 ⭐</strong><span>Total bintang</span></div><div class="stat"><strong id="completedCount">0</strong><span>Latihan selesai</span></div><button id="parentReviewBtn" type="button" class="stat stat-btn"><strong>👨‍👩‍👧</strong><span>Bimbingan Orang Tua</span></button></div>
       <section id="parentReviewArea" class="panel" hidden>
-        <div class="section-heading"><div><p class="eyebrow">BELAJAR BERSAMA</p><h2>Riwayat latihan</h2></div><button id="closeParentReviewBtn" class="secondary-btn">Tutup</button></div>
+        <div class="section-heading"><div><p class="eyebrow">BELAJAR BERSAMA</p><h2>Bimbingan Orang Tua</h2></div><button id="closeParentReviewBtn" type="button" class="secondary-btn">Tutup</button></div>
+        <div id="profileCodeBox" class="code-box" hidden><span>Kode profil</span><strong id="profileCode">----</strong><small>Catat kode ini. Jika data browser terhapus, profil bisa dipulihkan dengan kode ini.</small></div>
+        <h3 class="sub-heading">Riwayat latihan</h3>
         <div id="parentHistoryList"></div>
       </section>
-      <div id="lessonArea" hidden>
-        <div class="section-heading"><div><p class="eyebrow">PILIH MISI</p><h2 id="lessonHeading">Materi kelas</h2></div></div>
-        <div id="lessonList" class="lesson-list"></div>
+      <h2>Pilih kelas</h2>
+      <div class="grade-select">
+        <div class="grade-group">
+          <button type="button" class="grade-choice" data-grade="3" aria-expanded="false"><span>🌱</span><strong>Kelas 3</strong><small>Latihan dasar</small></button>
+          <div class="lesson-list" id="lessonList3" hidden></div>
+        </div>
+        <div class="grade-group">
+          <button type="button" class="grade-choice" data-grade="4" aria-expanded="false"><span>🚀</span><strong>Kelas 4</strong><small>Tantangan baru</small></button>
+          <div class="lesson-list" id="lessonList4" hidden></div>
+        </div>
       </div>
     </section>
 
@@ -90,7 +82,7 @@
 
   <dialog id="profileDialog">
     <form method="dialog" id="profileForm">
-      <button class="dialog-close" value="cancel" aria-label="Tutup">×</button>
+      <button type="button" id="closeProfileBtn" class="dialog-close" aria-label="Tutup">×</button>
       <p class="eyebrow">PROFIL BARU</p><h2>Siapa nama petualangnya?</h2>
       <label for="childName">Nama panggilan</label><input id="childName" maxlength="18" placeholder="Contoh: Adit" required>
       <label>Pilih avatar atau foto dari galeri</label>
@@ -102,9 +94,19 @@
         <button id="removePhotoBtn" type="button" class="secondary-btn">Hapus foto</button>
       </div>
       <p class="hint">Foto diperkecil dan disimpan di perangkat ini. Pilih foto yang nyaman dibagikan oleh anak.</p>
-      <div class="dialog-actions"><button class="secondary-btn" value="cancel">Batal</button><button id="saveProfileBtn" class="primary-btn" value="default">Simpan profil</button></div>
+      <div class="dialog-actions"><button type="button" id="cancelProfileBtn" class="secondary-btn">Batal</button><button id="saveProfileBtn" class="primary-btn" value="default">Simpan profil</button></div>
       <p class="hint">Gunakan nama panggilan saja. Jangan masukkan data pribadi seperti alamat atau nomor telepon.</p>
     </form>
+  </dialog>
+  <dialog id="restoreDialog">
+    <div>
+      <button type="button" id="closeRestoreBtn" class="dialog-close" aria-label="Tutup">×</button>
+      <p class="eyebrow">PULIHKAN PROFIL</p><h2>Masukkan kode profil</h2>
+      <label for="restoreCode">Kode profil (contoh: ABCD-EFGH)</label>
+      <input id="restoreCode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="ABCD-EFGH">
+      <p id="restoreMsg" class="hint" aria-live="polite"></p>
+      <div class="dialog-actions"><button type="button" id="cancelRestoreBtn" class="secondary-btn">Batal</button><button type="button" id="confirmRestoreBtn" class="primary-btn">Pulihkan</button></div>
+    </div>
   </dialog>
   <script src="./app.js"></script>
 </body>
