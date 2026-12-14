@@ -1,0 +1,19 @@
+{
+  "name": "Petualangan Matematika",
+  "short_name": "Matematika",
+  "description": "Belajar matematika kelas 3 dan 4 SD dengan menyenangkan.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f8ff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

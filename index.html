@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="Petualangan Matematika untuk belajar kelas 3 dan 4 SD.">
+  <title>Petualangan Matematika</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">🧮</span><div><strong>Petualangan Matematika</strong><small>Belajar • Bermain • Berprestasi</small></div></div>
+    <button id="installBtn" class="install-btn" hidden>＋ Install aplikasi</button>
+  </header>
+
+  <main class="container">
+    <section id="homeScreen">
+      <div class="hero">
+        <div><p class="eyebrow">HALO, PETUALANG CILIK!</p><h1>Siap menaklukkan<br><span>tantangan matematika?</span></h1><p>Pilih profilmu, lalu lanjutkan petualangan belajar hari ini.</p></div>
+        <div class="hero-art" aria-hidden="true">⭐<br>🔢</div>
+      </div>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">PROFIL BELAJAR</p><h2>Siapa yang mau belajar?</h2></div><button id="addChildBtn" class="secondary-btn">＋ Tambah anak</button></div>
+        <div id="profiles" class="profiles"></div>
+        <p class="hint">Profil dan nilai tersimpan di perangkat ini. Tidak perlu membuat akun.</p>
+      </section>
+
+      <section class="panel info-panel">
+        <h2>Petualangan kelas 3 &amp; 4</h2>
+        <div class="grade-cards">
+          <article class="grade-card grade-three"><div class="grade-emoji">🌱</div><h3>Kelas 3</h3><p>Perkuat dasar berhitung dan persiapan naik kelas.</p></article>
+          <article class="grade-card grade-four"><div class="grade-emoji">🚀</div><h3>Kelas 4</h3><p>Jelajahi bilangan, pecahan, pengukuran, dan geometri.</p></article>
+        </div>
+      </section>
+    </section>
+
+    <section id="learningScreen" hidden>
+      <button id="backBtn" class="back-btn">← Kembali ke profil</button>
+      <div class="welcome-row"><div><p class="eyebrow">PETUALANG HARI INI</p><h1 id="childTitle">Halo!</h1></div><div class="avatar-large" id="childAvatar">🦊</div></div>
+      <div class="stats"><div class="stat"><strong id="totalStars">0 ⭐</strong><span>Total bintang</span></div><div class="stat"><strong id="completedCount">0</strong><span>Latihan selesai</span></div></div>
+      <h2>Pilih kelas</h2>
+      <div class="grade-select">
+        <button class="grade-choice" data-grade="3"><span>🌱</span><strong>Kelas 3</strong><small>Latihan dasar</small></button>
+        <button class="grade-choice" data-grade="4"><span>🚀</span><strong>Kelas 4</strong><small>Tantangan baru</small></button>
+      </div>
+      <div id="lessonArea" hidden>
+        <div class="section-heading"><div><p class="eyebrow">PILIH MISI</p><h2 id="lessonHeading">Materi kelas</h2></div></div>
+        <div id="lessonList" class="lesson-list"></div>
+      </div>
+    </section>
+
+    <section id="quizScreen" hidden>
+      <button id="quizBackBtn" class="back-btn">← Kembali ke materi</button>
+      <div class="quiz-top"><span id="quizLessonName">Latihan</span><span id="questionCounter">Soal 1/5</span></div>
+      <div class="progress-track"><div id="progressBar"></div></div>
+      <article class="quiz-card">
+        <p class="eyebrow">AYO BERPIKIR!</p>
+        <h2 id="questionText">Pertanyaan</h2>
+        <div id="answers" class="answers"></div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+        <button id="nextQuestionBtn" class="primary-btn" disabled>Soal berikutnya →</button>
+      </article>
+    </section>
+
+    <section id="resultScreen" hidden>
+      <article class="result-card">
+        <div class="result-emoji">🏆</div><p class="eyebrow">MISI SELESAI</p><h1>Hebat sekali!</h1>
+        <p id="resultSummary">Kamu sudah menyelesaikan latihan.</p>
+        <div class="result-score" id="resultScore">0/5</div>
+        <p id="resultStars">0 bintang ⭐</p>
+        <button id="resultHomeBtn" class="primary-btn">Kembali ke petualangan</button>
+      </article>
+    </section>
+  </main>
+  <footer>Petualangan Matematika • Belajar dengan gembira 🌈</footer>
+
+  <dialog id="profileDialog">
+    <form method="dialog" id="profileForm">
+      <button class="dialog-close" value="cancel" aria-label="Tutup">×</button>
+      <p class="eyebrow">PROFIL BARU</p><h2>Siapa nama petualangnya?</h2>
+      <label for="childName">Nama panggilan</label><input id="childName" maxlength="18" placeholder="Contoh: Adit" required>
+      <label>Pilih avatar</label><div id="avatarChoices" class="avatar-choices"></div>
+      <div class="dialog-actions"><button class="secondary-btn" value="cancel">Batal</button><button id="saveProfileBtn" class="primary-btn" value="default">Simpan profil</button></div>
+      <p class="hint">Gunakan nama panggilan saja. Jangan masukkan data pribadi seperti alamat atau nomor telepon.</p>
+    </form>
+  </dialog>
+  <script src="./app.js"></script>
+</body>
+</html>
