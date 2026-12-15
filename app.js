@@ -3,7 +3,7 @@ const AVATARS = ["🦊","🐼","🐱","🦁","🐸","🐰","🐻","🦄"];
 const DB_KEY = "petualanganMatematika_v1";
 // Tempel URL Web App Apps Script (berakhiran /exec) di sini agar profil tersimpan di cloud.
 // Jika dikosongkan, aplikasi tetap jalan tetapi profil hanya tersimpan di perangkat.
-const API_URL = "https://script.google.com/macros/s/AKfycbwcNYGFKy1i9v-JJc7cDOfCoLsvCjDDOU6IJ7QdDGzkNSjasxpT6Z_L0vz790Zv1z0v/exec";
+const API_URL = "";
 const BANK = {
   3: [
     {id:"tambah",title:"Penjumlahan",desc:"Menjumlahkan bilangan dengan tepat.",icon:"➕",questions:[
@@ -67,6 +67,92 @@ const BANK = {
   ]
 };
 function q(text,answers,correct,explain){return {text,answers,correct,explain};}
+/*GEN-START*/
+/* ===== Pembuat soal otomatis: setiap latihan mendapat 5 soal baru dengan angka acak ===== */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=rnd(0,i);[r[i],r[j]]=[r[j],r[i]];}return r;}
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const lcm=(a,b)=>a/gcd(a,b)*b;
+function mc(text,correct,wrongs,explain,f=fmt){
+  const c=f(correct),w=[];
+  wrongs.forEach(x=>{if(typeof x==="number"&&x<0)return;const s=f(x);if(s!==c&&!w.includes(s))w.push(s);});
+  if(typeof correct==="number"){for(let k=1;w.length<3&&k<200;k++){for(const x of [correct+k,correct-k]){const s=f(x);if(x>=0&&s!==c&&!w.includes(s)&&w.length<3)w.push(s);}}}
+  if(w.length<3)throw new Error("pilihan jawaban kurang: "+text);
+  const answers=shuffle([c,...shuffle(w).slice(0,3)]);
+  return q(text,answers,answers.indexOf(c),explain);
+}
+function five(makers){const out=[],seen=new Set();for(const mk of makers){let item,t=0;do{item=mk();t++;}while(seen.has(item.text)&&t<40);seen.add(item.text);out.push(item);}return out;}
+const NAMA=["Ibu","Ayah","Budi","Sari","Dina","Raka","Tika","Bima","Nana","Dodi"];
+const BENDA=["apel","jeruk","kelereng","buku","permen","stiker","pensil","kue","balon","mangga"];
+const near=n=>[n+1,n-1,n+10,n-10,n+100,n-100,n+2,n-2];
+
+/* Kelas 3 */
+const plusPlain=()=>{const a=rnd(100,499),b=rnd(100,499);return mc(`${a} + ${b} = ...`,a+b,near(a+b),`${a} + ${b} = ${a+b}.`);};
+const plusWord=()=>{const n=pick(NAMA),it=pick(BENDA),a=rnd(110,480),b=rnd(20,300);return mc(`${n} punya ${a} ${it}, lalu mendapat ${b} lagi. Berapa jumlah ${it} sekarang?`,a+b,near(a+b),`${a} + ${b} = ${a+b} ${it}.`);};
+const plusMiss=()=>{const a=rnd(100,400),b=rnd(50,300);return mc(`${a} + ... = ${a+b}`,b,near(b),`${a+b} − ${a} = ${b}, jadi ${a} + ${b} = ${a+b}.`);};
+const minusPlain=()=>{const a=rnd(300,900),b=rnd(100,a-100);return mc(`${a} − ${b} = ...`,a-b,near(a-b),`${a} − ${b} = ${a-b}.`);};
+const minusWord=()=>{const it=pick(BENDA),a=rnd(200,900),b=rnd(20,Math.min(300,a-50));return mc(`Ada ${a} ${it}, ${b} di antaranya diberikan kepada teman. Berapa sisa ${it}?`,a-b,near(a-b),`${a} − ${b} = ${a-b} ${it}.`);};
+const minusMiss=()=>{const a=rnd(300,900),b=rnd(50,a-100);return mc(`${a} − ... = ${a-b}`,b,near(b),`${a} − ${a-b} = ${b}, jadi ${a} − ${b} = ${a-b}.`);};
+const timesPlain=()=>{const a=rnd(3,9),b=rnd(3,12);return mc(`${a} × ${b} = ...`,a*b,[a*b+a,a*b-a,a*b+b,a*b-b,a*b+1,a*b-1,a*b+10],`${a} × ${b} = ${a*b}.`);};
+const timesWord=()=>{const it=pick(BENDA),a=rnd(3,9),b=rnd(3,9);return mc(`Ada ${a} kantong, setiap kantong berisi ${b} ${it}. Berapa jumlah seluruh ${it}?`,a*b,[a*b+a,a*b-a,a*b+b,a*b-b,a+b,a*b+1],`${a} × ${b} = ${a*b} ${it}.`);};
+const timesMiss=()=>{const a=rnd(3,9),b=rnd(3,9);return mc(`${a} × ... = ${a*b}`,b,near(b),`${a*b} ÷ ${a} = ${b}, jadi ${a} × ${b} = ${a*b}.`);};
+const divPlain=()=>{const d=rnd(2,9),r=rnd(3,12);return mc(`${d*r} ÷ ${d} = ...`,r,[r+1,r-1,r+2,r-2,d,r+d],`${d*r} ÷ ${d} = ${r}.`);};
+const divWord=()=>{const it=pick(BENDA),d=rnd(2,9),r=rnd(3,9);return mc(`${d*r} ${it} dibagi sama banyak kepada ${d} anak. Berapa ${it} yang diterima setiap anak?`,r,[r+1,r-1,r+2,r-2,d,r+d],`${d*r} ÷ ${d} = ${r} ${it}.`);};
+const divMiss=()=>{const d=rnd(2,9),r=rnd(3,9);return mc(`${d*r} ÷ ... = ${r}`,d,near(d),`${d*r} ÷ ${d} = ${r}.`);};
+
+/* Kelas 4: bilangan besar */
+function perms(a){return a.length<=1?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));}
+const bigPlace=()=>{const ds=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,4),w=[1000,100,10,1],nm=["ribuan","ratusan","puluhan","satuan"];const num=ds.reduce((s,d,i)=>s+d*w[i],0),pos=rnd(0,3),d=ds[pos],val=d*w[pos];return mc(`Nilai angka ${d} pada ${fmt(num)} adalah ...`,val,[0,1,2,3].filter(i=>i!==pos).map(i=>d*w[i]),`Angka ${d} berada di tempat ${nm[pos]}, nilainya ${fmt(val)}.`);};
+const bigPlus=()=>{const a=rnd(10,60)*50,b=rnd(10,60)*50;return mc(`${fmt(a)} + ${fmt(b)} = ...`,a+b,[a+b+100,a+b-100,a+b+1000,a+b-1000,a+b+50,a+b-50],`${fmt(a)} + ${fmt(b)} = ${fmt(a+b)}.`);};
+const bigMinus=()=>{const a=rnd(40,95)*100,b=rnd(5,35)*50;return mc(`${fmt(a)} − ${fmt(b)} = ...`,a-b,[a-b+100,a-b-100,a-b+1000,a-b-1000,a-b+50,a-b-50],`${fmt(a)} − ${fmt(b)} = ${fmt(a-b)}.`);};
+const bigMax=()=>{const ds=shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,4);const ps=shuffle(perms(ds).filter(p=>p[0]!==0)).slice(0,4).map(p=>+p.join(""));const big=Math.random()<.5,ans=big?Math.max(...ps):Math.min(...ps);return mc(`Bilangan ${big?"terbesar":"terkecil"} adalah ...`,ans,ps.filter(x=>x!==ans),`${fmt(ans)} adalah yang ${big?"terbesar":"terkecil"} di antara ${ps.map(fmt).join(", ")}.`);};
+const bigOrder=()=>{const base=rnd(15,35)*100,set=new Set();while(set.size<3)set.add(base+rnd(-3,3)*100+rnd(-3,3)*10);const n=[...set],asc=[...n].sort((a,b)=>a-b),desc=[...asc].reverse(),line=a=>a.map(fmt).join(", ");const rest=perms(asc).map(line).filter(s=>s!==line(asc)&&s!==line(desc));return mc(`Urutan dari terkecil: ${line(shuffle(n))}`,line(asc),[line(desc),...shuffle(rest).slice(0,2)],`Urutannya ${line(asc)}.`,String);};
+
+/* Kelas 4: pecahan */
+const KATA=["nol","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan"];
+const BASEFR=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5]];
+const fracRead=()=>{const b=rnd(3,9),a=rnd(1,b-1);return mc(`${a}/${b} dibaca ...`,cap(`${KATA[a]} per ${KATA[b]}`),[cap(`${KATA[b]} per ${KATA[a]}`),cap(`${KATA[a]} dan ${KATA[b]}`),cap(`${KATA[b]} dan ${KATA[a]}`)],`${a}/${b} dibaca ${KATA[a]} per ${KATA[b]}.`,String);};
+const fracEqual=()=>{const [a,b]=pick(BASEFR),k=rnd(2,4);const wr=[[a+k,b+k],[a*k,b+k],[a+1,b*k],[a,b*k],[a*k,b],[a+k,b*k]].filter(([x,y])=>x*b!==y*a&&!(x===a*k&&y===b*k)).map(([x,y])=>`${x}/${y}`);return mc(`Pecahan yang senilai dengan ${a}/${b} adalah ...`,`${a*k}/${b*k}`,wr,`${a}/${b} sama dengan ${a*k}/${b*k} (pembilang dan penyebut sama-sama dikali ${k}).`,String);};
+const fracCompare=()=>{const d=rnd(3,9),x=rnd(1,d-1);let y=rnd(1,d-1);while(y===x)y=rnd(1,d-1);const big=Math.max(x,y),small=Math.min(x,y);return mc(`Mana yang lebih besar: ${x}/${d} atau ${y}/${d}?`,`${big}/${d}`,[`${small}/${d}`,"Sama besar","Tidak bisa dibandingkan"],`Penyebutnya sama, jadi ${big}/${d} lebih besar daripada ${small}/${d}.`,String);};
+const fracSlice=()=>{const n=rnd(3,8);return mc(`Satu pizza dibagi ${n} sama besar. Satu potong adalah ...`,`1/${n}`,[`1/${n+1}`,`1/${n-1}`,`${n}/1`],`Satu dari ${n} bagian yang sama besar adalah 1/${n}.`,String);};
+const fracEaten=()=>{const n=rnd(4,9);let x=rnd(1,n-1);while(2*x===n)x=rnd(1,n-1);const it=pick(["roti","kue","cokelat"]);return mc(`Sebuah ${it} dipotong menjadi ${n} bagian sama besar. ${x} bagian dimakan. Pecahan bagian yang dimakan adalah ...`,`${x}/${n}`,[`${n-x}/${n}`,`${n}/${x}`,`${x}/${n+1}`,`${x}/${n-x}`],`${x} dari ${n} bagian ditulis ${x}/${n}.`,String);};
+
+/* Kelas 4: faktor dan kelipatan */
+const kpMult=()=>{const k=rnd(3,9),m=rnd(3,9);return mc(`Bilangan yang merupakan kelipatan ${k} adalah ...`,k*m,[k*m+1,k*m-1,k*m+2],`${k*m} adalah ${k} × ${m}, jadi ${k*m} kelipatan ${k}.`);};
+const kpFactor=()=>{const n=pick([12,18,20,24,30,36,40,42]);const fs=[];for(let i=2;i<n;i++)if(n%i===0)fs.push(i);const non=[];for(let i=2;i<n;i++)if(n%i!==0)non.push(i);const f=pick(fs);return mc(`Bilangan yang merupakan faktor dari ${n} adalah ...`,f,shuffle(non).slice(0,3),`${n} ÷ ${f} = ${n/f} tanpa sisa, jadi ${f} adalah faktor dari ${n}.`);};
+const kpKpk=()=>{const [a,b]=pick([[2,3],[3,4],[2,5],[4,6],[3,5],[2,6],[3,6],[4,5],[6,8],[4,10]]);const l=lcm(a,b);return mc(`KPK dari ${a} dan ${b} adalah ...`,l,[a*b,a+b,l*2,l+a,l+b,l-a],`Kelipatan persekutuan terkecil dari ${a} dan ${b} adalah ${l}.`);};
+const kpFpb=()=>{const [a,b]=pick([[8,12],[12,18],[10,15],[6,9],[16,24],[18,24],[20,30],[12,16],[14,21],[15,25]]);const g=gcd(a,b);return mc(`FPB dari ${a} dan ${b} adalah ...`,g,[g*2,g+1,g-1,a,b,g*3],`Faktor persekutuan terbesar dari ${a} dan ${b} adalah ${g}.`);};
+const kpThree=()=>{const k=rnd(2,9),line=(...n)=>n.join(", ");return mc(`Tiga kelipatan pertama dari ${k} adalah ...`,line(k,2*k,3*k),[line(k,k+1,k+2),line(k,2*k,4*k),line(2*k,3*k,4*k),line(k,k*k,k*k*k)],`Kelipatan ${k}: ${line(k,2*k,3*k)}, ...`,String);};
+
+/* Kelas 4: pengukuran */
+const UNITS=["kilometer","meter","sentimeter","kilogram","gram","liter","menit","jam"];
+const TOOLS=[["Panjang pensil paling tepat diukur dengan satuan ...","sentimeter"],["Jarak rumah ke kota lain paling tepat diukur dengan satuan ...","kilometer"],["Berat sebutir telur paling tepat diukur dengan satuan ...","gram"],["Berat sekarung beras paling tepat diukur dengan satuan ...","kilogram"],["Isi air dalam galon paling tepat diukur dengan satuan ...","liter"],["Panjang lapangan sepak bola paling tepat diukur dengan satuan ...","meter"],["Lamanya waktu istirahat sekolah paling tepat diukur dengan satuan ...","menit"]];
+const ukM=()=>{const n=rnd(2,9);return mc(`${n} meter sama dengan ... cm`,n*100,[n*10,n*1000,n*100+100],`1 meter = 100 cm, jadi ${n} meter = ${n*100} cm.`);};
+const ukKg=()=>{const n=rnd(2,9);return mc(`${n} kilogram sama dengan ... gram`,n*1000,[n*100,n*10,n*10000],`1 kilogram = 1.000 gram, jadi ${n} kilogram = ${fmt(n*1000)} gram.`);};
+const ukJam=()=>{const n=rnd(2,6);return mc(`${n} jam sama dengan ... menit`,n*60,[n*50,n*100,n*30,n*60+30],`${n} × 60 = ${n*60} menit.`);};
+const ukKm=()=>{const n=rnd(2,9);return mc(`${n} kilometer sama dengan ... meter`,n*1000,[n*100,n*10,n*10000],`1 kilometer = 1.000 meter, jadi ${n} kilometer = ${fmt(n*1000)} meter.`);};
+const ukTool=()=>{const [t,u]=pick(TOOLS);return mc(t,u,shuffle(UNITS.filter(x=>x!==u)).slice(0,3),`Satuan yang paling tepat adalah ${u}.`,String);};
+
+const GEN={
+  tambah:()=>five([plusPlain,plusPlain,plusWord,plusWord,plusMiss]),
+  kurang:()=>five([minusPlain,minusPlain,minusWord,minusWord,minusMiss]),
+  kali:()=>five([timesPlain,timesPlain,timesWord,timesWord,timesMiss]),
+  bagi:()=>five([divPlain,divPlain,divWord,divWord,divMiss]),
+  besar:()=>five([bigPlace,bigPlus,bigMinus,bigMax,bigOrder]),
+  pecahan:()=>five([fracRead,fracEqual,fracCompare,fracSlice,fracEaten]),
+  kpk:()=>five([kpMult,kpFactor,kpKpk,kpFpb,kpThree]),
+  ukur:()=>five([ukM,ukKg,ukJam,ukKm,ukTool])
+};
+Object.values(BANK).flat().forEach(l=>{if(GEN[l.id])l.gen=GEN[l.id];});
+function makeQuestions(lesson){
+  if(lesson.gen){try{const list=lesson.gen();if(Array.isArray(list)&&list.length===5)return list;}catch(err){console.warn("Pembuat soal gagal, memakai soal cadangan.",err);}}
+  return shuffle(lesson.questions).slice(0,5);
+}
+/*GEN-END*/
+
 let state = loadState(), activeProfile = null, currentLesson = null, currentGrade = 3, questions = [], questionRecords = [], questionIndex = 0, score = 0, answered = false, selectedAvatar = AVATARS[0], selectedPhoto = null, deferredInstall = null;
 function loadState(){try{const s=JSON.parse(localStorage.getItem(DB_KEY));return s&&Array.isArray(s.profiles)?s:{profiles:[]};}catch{return {profiles:[]};}}
 function saveState(){localStorage.setItem(DB_KEY,JSON.stringify(state));}
@@ -113,7 +199,7 @@ function closeAllGrades(){document.querySelectorAll(".grade-choice").forEach(b=>
 document.querySelectorAll(".grade-choice").forEach(b=>b.onclick=()=>{const grade=Number(b.dataset.grade);const wasOpen=b.classList.contains("active");closeAllGrades();if(wasOpen)return;b.classList.add("active");b.setAttribute("aria-expanded","true");renderLessons(grade);b.scrollIntoView({behavior:"smooth",block:"start"});});
 function updateStats(){if(!activeProfile)return;$("totalStars").textContent=`${activeProfile.stars||0} ⭐`;$("completedCount").textContent=activeProfile.completed||0;}
 function renderLessons(grade){const root=$("lessonList"+grade);root.hidden=false;root.innerHTML="";BANK[grade].forEach(lesson=>{const card=document.createElement("article");card.className="lesson-card";card.innerHTML=`<h3>${lesson.icon} ${lesson.title}</h3><p>${lesson.desc}</p><button class="primary-btn">Mulai latihan</button>`;card.querySelector("button").onclick=()=>startQuiz(grade,lesson);root.appendChild(card);});}
-function startQuiz(grade,lesson){currentGrade=grade;currentLesson=lesson;questions=[...lesson.questions].sort(()=>Math.random()-.5);questionIndex=0;score=0;questionRecords=[];show("quizScreen");$("quizLessonName").textContent=`Kelas ${grade} • ${lesson.title}`;renderQuestion();}
+function startQuiz(grade,lesson){currentGrade=grade;currentLesson=lesson;questions=makeQuestions(lesson);questionIndex=0;score=0;questionRecords=[];show("quizScreen");$("quizLessonName").textContent=`Kelas ${grade} • ${lesson.title}`;renderQuestion();}
 function renderQuestion(){answered=false;const item=questions[questionIndex];$("questionCounter").textContent=`Soal ${questionIndex+1}/${questions.length}`;$("progressBar").style.width=`${questionIndex/questions.length*100}%`;$("questionText").textContent=item.text;$("feedback").textContent="";$("nextQuestionBtn").disabled=true;$("nextQuestionBtn").textContent=questionIndex===questions.length-1?"Lihat hasil 🏆":"Soal berikutnya →";const root=$("answers");root.innerHTML="";item.answers.forEach((a,i)=>{const b=document.createElement("button");b.className="answer-btn";b.textContent=`${String.fromCharCode(65+i)}. ${a}`;b.onclick=()=>chooseAnswer(i,b);root.appendChild(b);});}
 function chooseAnswer(index,button){if(answered)return;answered=true;const item=questions[questionIndex];questionRecords.push({question:item.text,answers:[...item.answers],selectedIndex:index,correctIndex:item.correct,correct:index===item.correct,explanation:item.explain});const buttons=[...$("answers").children];buttons.forEach((b,i)=>{b.disabled=true;if(i===item.correct)b.classList.add("correct");});if(index===item.correct){score++;$("feedback").textContent="Hebat! Jawabanmu benar 🎉";$("feedback").style.color="#15803d";}else{$("feedback").textContent=`Belum tepat. ${item.explain}`;$("feedback").style.color="#b45309";button.classList.add("wrong");}if(index===item.correct)$("feedback").textContent+=` ${item.explain}`;$("nextQuestionBtn").disabled=false;}
 $("nextQuestionBtn").onclick=()=>{if(!answered)return;questionIndex++;if(questionIndex<questions.length)renderQuestion();else finishQuiz();};
