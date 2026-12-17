@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Petualangan Matematika",
-  "short_name": "Matematika",
-  "description": "Belajar matematika kelas 3 dan 4 SD dengan menyenangkan.",
+  "name": "Petualangan Belajar",
+  "short_name": "Belajar",
+  "description": "Belajar matematika dan bahasa Arab untuk kelas 3 dan 4 SD dengan menyenangkan.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "./",

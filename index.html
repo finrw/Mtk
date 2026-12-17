@@ -4,23 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2563eb">
-  <meta name="description" content="Petualangan Matematika untuk belajar kelas 3 dan 4 SD.">
-  <title>Petualangan Matematika</title>
+  <meta name="description" content="Petualangan Belajar: matematika dan bahasa Arab untuk kelas 3 dan 4 SD.">
+  <title>Petualangan Belajar</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Belajar">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-icon">🧮</span><div><strong>Petualangan Matematika</strong><small>Belajar • Bermain • Berprestasi</small></div></div>
+    <div class="brand"><span class="brand-icon">🦉</span><div><strong>Petualangan Belajar</strong><small>Belajar • Bermain • Berprestasi</small></div></div>
     <button id="installBtn" class="install-btn" hidden>＋ Install aplikasi</button>
   </header>
 
   <main class="container">
     <section id="homeScreen">
       <div class="hero">
-        <div><p class="eyebrow">HALO, PETUALANG CILIK!</p><h1>Siap menaklukkan<br><span>tantangan matematika?</span></h1><p>Pilih profilmu, lalu lanjutkan petualangan belajar hari ini.</p></div>
-        <div class="hero-art" aria-hidden="true">⭐<br>🔢</div>
+        <div><p class="eyebrow">HALO, PETUALANG CILIK!</p><h1>Siap menaklukkan<br><span>tantangan belajar?</span></h1><p>Pilih profilmu, lalu lanjutkan petualangan belajar hari ini.</p></div>
+        <div class="hero-art" aria-hidden="true">⭐<br>🦉</div>
       </div>
 
       <section class="panel">
@@ -43,6 +47,7 @@
         <div id="parentHistoryList"></div>
       </section>
       <h2>Pilih kelas</h2>
+      <p class="hint">Setiap materi punya 3 tingkat: 🌱 Mudah, 🔥 Sedang, dan 🚀 Sangat Sulit. Satu latihan berisi 20 soal.</p>
       <div class="grade-select">
         <div class="grade-group">
           <button type="button" class="grade-choice" data-grade="3" aria-expanded="false"><span>🌱</span><strong>Kelas 3</strong><small>Latihan dasar</small></button>
@@ -57,12 +62,16 @@
 
     <section id="quizScreen" hidden>
       <button id="quizBackBtn" class="back-btn">← Kembali ke materi</button>
-      <div class="quiz-top"><span id="quizLessonName">Latihan</span><span id="questionCounter">Soal 1/5</span></div>
+      <div class="quiz-top"><span id="quizLessonName">Latihan</span><span id="questionCounter">Soal 1/20</span></div>
       <div class="progress-track"><div id="progressBar"></div></div>
       <article class="quiz-card">
-        <p class="eyebrow">AYO BERPIKIR!</p>
+        <p class="eyebrow" id="qTypeLabel">AYO BERPIKIR!</p>
         <h2 id="questionText">Pertanyaan</h2>
         <div id="answers" class="answers"></div>
+        <div id="fillArea" class="fill-area" hidden>
+          <input id="fillInput" class="fill-input" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tulis jawabanmu" aria-label="Jawabanmu">
+          <button id="fillCheckBtn" type="button" class="primary-btn">Periksa jawaban</button>
+        </div>
         <div id="feedback" class="feedback" aria-live="polite"></div>
         <button id="nextQuestionBtn" class="primary-btn" disabled>Soal berikutnya →</button>
       </article>
@@ -72,13 +81,13 @@
       <article class="result-card">
         <div class="result-emoji">🏆</div><p class="eyebrow">MISI SELESAI</p><h1>Hebat sekali!</h1>
         <p id="resultSummary">Kamu sudah menyelesaikan latihan.</p>
-        <div class="result-score" id="resultScore">0/5</div>
+        <div class="result-score" id="resultScore">0/20</div>
         <p id="resultStars">0 bintang ⭐</p>
         <button id="resultHomeBtn" class="primary-btn">Kembali ke petualangan</button>
       </article>
     </section>
   </main>
-  <footer>Petualangan Matematika • Belajar dengan gembira 🌈</footer>
+  <footer>Petualangan Belajar • Belajar dengan gembira 🌈</footer>
 
   <dialog id="profileDialog">
     <form method="dialog" id="profileForm">
@@ -108,6 +117,8 @@
       <div class="dialog-actions"><button type="button" id="cancelRestoreBtn" class="secondary-btn">Batal</button><button type="button" id="confirmRestoreBtn" class="primary-btn">Pulihkan</button></div>
     </div>
   </dialog>
+  <script src="./soal.js"></script>
+  <script src="./arab.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

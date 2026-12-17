@@ -26,3 +26,28 @@
 .code-box strong{display:block;font-size:24px;letter-spacing:3px;color:var(--navy);margin:2px 0}
 .code-box small{color:#92400e;font-size:12px}
 #restoreCode{text-transform:uppercase;letter-spacing:2px;font-weight:800}
+
+/* v1.7: soal isian */
+.fill-area{display:grid;gap:12px;margin-top:6px}
+.fill-input{width:100%;font:inherit;font-size:26px;font-weight:800;text-align:center;letter-spacing:1px;color:var(--navy);padding:14px;border:2px solid #c8def8;border-radius:16px;background:#fff;outline:none}
+.fill-input:focus{border-color:var(--blue);box-shadow:0 0 0 4px #dbeafe}
+.fill-input:disabled{background:#f1f5f9;color:var(--muted)}
+
+/* v2.0: subjek, tingkat kesulitan, teks Arab */
+.grade-group .lesson-list{display:block}
+.subject-head{margin:22px 0 10px;padding:10px 14px;border-radius:12px;font-size:16px;color:var(--navy)}
+.subject-head:first-child{margin-top:12px}
+.subject-mtk{background:#dbeafe}
+.subject-arab{background:#dcfce7}
+.subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.level-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.level-btn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font:inherit;cursor:pointer;text-align:center;display:grid;gap:2px;color:var(--ink)}
+.level-btn span{font-weight:900;font-size:12px;line-height:1.25}
+.level-btn small{font-size:10px;color:var(--muted)}
+.level-btn:hover{transform:translateY(-1px)}
+.lv1{border-color:#bbf7d0;background:#f0fdf4}
+.lv2{border-color:#fde68a;background:#fffbeb}
+.lv3{border-color:#fecaca;background:#fef2f2}
+.ar{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic","Geeza Pro","Segoe UI","Arial",serif;font-size:1.3em;line-height:1.6;unicode-bidi:isolate;direction:rtl}
+.answer-btn{overflow-wrap:anywhere}
+@media(max-width:600px){.level-btn span{font-size:11px}.subject-grid{grid-template-columns:1fr}}
